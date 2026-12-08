@@ -1497,13 +1497,6 @@
             showToast(`${planLabel} plan activated (${goals.calories.toLocaleString()} kcal / ${goals.protein}g protein)!`, "success");
         };
 
-            await saveUserCloudState();
-            document.getElementById('onboarding-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-            refreshAllUI();
-            showToast(`${planType === 'bulking' ? 'Bulking' : 'Cutting'} plan activated (${goals.calories.toLocaleString()} kcal / ${goals.protein}g protein)!`, "success");
-        };
-
         // --- PREFERENCES VIEW HANDLERS ---
         window.recalculatePrefMacros = () => {
             const age = document.getElementById('pref-input-age').value;
@@ -1594,6 +1587,12 @@
                 : isMaintain
                     ? 'Maintenance calories active • Body recomposition & strength retention'
                     : 'Caloric deficit active • AI Chef & Gym Coach tuned for fat loss & lean mass retention';
+
+            const curLbm = Number(p.currentLeanMassLbs) || 145;
+            const tgtLbm = Number(p.targetLeanMassLbs) || 155;
+            const delta = Math.round(tgtLbm - curLbm);
+            const pctLbm = Math.min(100, Math.max(10, Math.round((Math.min(curLbm, tgtLbm) / Math.max(1, Math.max(curLbm, tgtLbm))) * 100)));
+
             document.getElementById('dash-lbm-current').textContent = `${curLbm} lbs`;
             document.getElementById('dash-lbm-target').textContent = `${tgtLbm} lbs`;
             document.getElementById('dash-lbm-delta-badge').textContent = delta > 0 ? `+${delta} lbs to go` : delta < 0 ? `${delta} lbs diff` : 'Target Reached!';
@@ -2201,24 +2200,6 @@
         };
 
         // --- 3. GYM SCANNER & WORKOUT TRACKER ---
-        function renderMuscleChips() {
-            const container = document.getElementById('muscle-chips-container');
-            if (!container) return;
-            container.innerHTML = MUSCLE_OPTIONS.map(m => {
-                const active = selectedMuscles.includes(m);
-                return `<button type="button" onclick="toggleMuscleChip('${m}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all ${active ? 'bg-amber-500 text-dark-950' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white'}">${m}</button>`;
-            }).join('');
-        }
-
-        window.toggleMuscleChip = (muscle) => {
-            if (selectedMuscles.includes(muscle)) {
-                if (selectedMuscles.length > 1) selectedMuscles = selectedMuscles.filter(m => m !== muscle);
-            } else {
-                selectedMuscles.push(muscle);
-            }
-            renderMuscleChips();
-        };
-
         window.analyzeGym = async () => {
             if (!uploadedImages.gym) return;
             const p = userState.profile;
