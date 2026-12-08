@@ -240,49 +240,69 @@
             </div>
 
             <!-- Step 2: Bulking vs Cutting Interactive Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <!-- BULKING CARD -->
-                <button type="button" onclick="applyTransformationPlan('bulking')" class="group text-left rounded-2xl bg-gradient-to-br from-dark-950 to-emerald-950/30 border-2 border-zinc-800 hover:border-brand-500 p-5 transition-all shadow-lg flex flex-col justify-between space-y-4">
+                <button type="button" onclick="applyTransformationPlan('bulking')" class="group text-left rounded-2xl bg-gradient-to-br from-dark-950 to-emerald-950/30 border-2 border-zinc-800 hover:border-brand-500 p-4 transition-all shadow-lg flex flex-col justify-between space-y-3">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="w-11 h-11 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <span class="w-10 h-10 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                                 <i class="fa-solid fa-dumbbell"></i>
                             </span>
-                            <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">LEAN SURPLUS</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">SURPLUS</span>
                         </div>
-                        <h3 class="text-xl font-extrabold text-white pt-1">Bulking Plan</h3>
-                        <p class="text-xs text-zinc-400 leading-relaxed">Build toward your Target Lean Mass with an age-calibrated caloric surplus, high glycogen carbs, and optimal muscle protein synthesis.</p>
+                        <h3 class="text-lg font-extrabold text-white pt-1">Bulking</h3>
+                        <p class="text-[11px] text-zinc-400 leading-relaxed">Caloric surplus & high glycogen carbs to maximize lean mass growth.</p>
                     </div>
-                    <div class="pt-3 border-t border-zinc-800/80 space-y-2">
-                        <div class="flex justify-between text-xs font-mono">
-                            <span class="text-zinc-400">Calibrated Targets:</span>
+                    <div class="pt-2.5 border-t border-zinc-800/80 space-y-2">
+                        <div class="text-[11px] font-mono">
                             <span id="preview-bulk-macros" class="text-brand-400 font-bold">2,850 kcal • 170g P</span>
                         </div>
-                        <div class="w-full py-2.5 rounded-xl bg-brand-500 group-hover:bg-brand-400 text-dark-950 font-extrabold text-xs text-center uppercase tracking-wider transition-colors">
-                            Activate Bulking Plan <i class="fa-solid fa-arrow-right ml-1"></i>
+                        <div class="w-full py-2 rounded-xl bg-brand-500 group-hover:bg-brand-400 text-dark-950 font-extrabold text-[11px] text-center uppercase tracking-wider transition-colors">
+                            Select Bulking
+                        </div>
+                    </div>
+                </button>
+
+                <!-- MAINTAINING / RECOMP CARD -->
+                <button type="button" onclick="applyTransformationPlan('maintaining')" class="group text-left rounded-2xl bg-gradient-to-br from-dark-950 to-amber-950/30 border-2 border-zinc-800 hover:border-amber-400 p-4 transition-all shadow-lg flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-scale-balanced"></i>
+                            </span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">RECOMP</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-white pt-1">Maintain Weight</h3>
+                        <p class="text-[11px] text-zinc-400 leading-relaxed">Maintenance calories & high protein to recomp muscle while holding scale weight.</p>
+                    </div>
+                    <div class="pt-2.5 border-t border-zinc-800/80 space-y-2">
+                        <div class="text-[11px] font-mono">
+                            <span id="preview-maintain-macros" class="text-amber-400 font-bold">2,500 kcal • 178g P</span>
+                        </div>
+                        <div class="w-full py-2 rounded-xl bg-amber-500 group-hover:bg-amber-400 text-dark-950 font-extrabold text-[11px] text-center uppercase tracking-wider transition-colors">
+                            Select Maintain
                         </div>
                     </div>
                 </button>
 
                 <!-- CUTTING CARD -->
-                <button type="button" onclick="applyTransformationPlan('cutting')" class="group text-left rounded-2xl bg-gradient-to-br from-dark-950 to-sky-950/30 border-2 border-zinc-800 hover:border-sky-400 p-5 transition-all shadow-lg flex flex-col justify-between space-y-4">
+                <button type="button" onclick="applyTransformationPlan('cutting')" class="group text-left rounded-2xl bg-gradient-to-br from-dark-950 to-sky-950/30 border-2 border-zinc-800 hover:border-sky-400 p-4 transition-all shadow-lg flex flex-col justify-between space-y-3">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                            <span class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-lg group-hover:scale-110 transition-transform">
                                 <i class="fa-solid fa-fire-flame-curved"></i>
                             </span>
-                            <span class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">LEAN DEFICIT</span>
+                            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">DEFICIT</span>
                         </div>
-                        <h3 class="text-xl font-extrabold text-white pt-1">Cutting Plan</h3>
-                        <p class="text-xs text-zinc-400 leading-relaxed">Strip body fat while protecting every pound of your Target Lean Mass via elevated protein retention and high-volume AI meals.</p>
+                        <h3 class="text-lg font-extrabold text-white pt-1">Cutting</h3>
+                        <p class="text-[11px] text-zinc-400 leading-relaxed">Caloric deficit with elevated protein to shred body fat and protect lean mass.</p>
                     </div>
-                    <div class="pt-3 border-t border-zinc-800/80 space-y-2">
-                        <div class="flex justify-between text-xs font-mono">
-                            <span class="text-zinc-400">Calibrated Targets:</span>
+                    <div class="pt-2.5 border-t border-zinc-800/80 space-y-2">
+                        <div class="text-[11px] font-mono">
                             <span id="preview-cut-macros" class="text-sky-400 font-bold">2,050 kcal • 186g P</span>
                         </div>
-                        <div class="w-full py-2.5 rounded-xl bg-sky-500 group-hover:bg-sky-400 text-dark-950 font-extrabold text-xs text-center uppercase tracking-wider transition-colors">
-                            Activate Cutting Plan <i class="fa-solid fa-arrow-right ml-1"></i>
+                        <div class="w-full py-2 rounded-xl bg-sky-500 group-hover:bg-sky-400 text-dark-950 font-extrabold text-[11px] text-center uppercase tracking-wider transition-colors">
+                            Select Cutting
                         </div>
                     </div>
                 </button>
@@ -705,10 +725,57 @@
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        <!-- Left Column: Gym Photo Scanner & Custom Exercise Adder -->
+                        <!-- Left Column: Smart Split & Goal Builder, Gym Photo Scanner & Custom Exercise Adder -->
                         <div class="lg:col-span-5 space-y-5">
+                            <!-- Smart Split & Goal Workout Planner -->
+                            <div class="rounded-2xl bg-gradient-to-b from-dark-950 to-zinc-950 border border-brand-500/30 p-4 space-y-3.5 shadow-lg">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-brand-400"><i class="fa-solid fa-calendar-week mr-1.5"></i>Smart Split & Goal Builder</span>
+                                    <span id="gym-plan-sync-badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">BULKING</span>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Gym Goal</label>
+                                        <select id="gym-goal-select" onchange="updateSplitRecommendation()" class="w-full px-3 py-2 rounded-xl bg-dark-900 border border-zinc-800 text-white text-base sm:text-xs font-semibold focus:outline-none focus:border-brand-500">
+                                            <option value="Build Muscle">Build Muscle (Hypertrophy)</option>
+                                            <option value="Build Strength">Build Strength (Heavy)</option>
+                                            <option value="Lean Tone & Shred">Lean Tone & Shred</option>
+                                            <option value="Athletic Conditioning">Athletic Conditioning</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Gym Days / Week</label>
+                                        <select id="gym-days-select" onchange="updateSplitRecommendation()" class="w-full px-3 py-2 rounded-xl bg-dark-900 border border-zinc-800 text-white font-mono text-base sm:text-xs font-bold focus:outline-none focus:border-brand-500">
+                                            <option value="2">2 Days / Week</option>
+                                            <option value="3">3 Days / Week</option>
+                                            <option value="4" selected>4 Days / Week</option>
+                                            <option value="5">5 Days / Week</option>
+                                            <option value="6">6 Days / Week</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <label class="text-[10px] font-mono uppercase text-zinc-400">Body Parts to Build / Focus</label>
+                                        <span class="text-[10px] text-zinc-500">Tap to toggle</span>
+                                    </div>
+                                    <div id="muscle-chips-container" class="flex flex-wrap gap-1.5"></div>
+                                </div>
+
+                                <!-- Calculated Split Schedule Preview -->
+                                <div id="calculated-split-box" class="p-3 rounded-xl bg-dark-900/90 border border-zinc-800/90 space-y-2"></div>
+
+                                <button type="button" onclick="generateWorkoutFromGoals()" class="w-full py-3 px-4 rounded-xl bg-brand-500 hover:bg-brand-400 active:scale-[0.99] text-dark-950 font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-bolt"></i>
+                                    <span>Build Workout for Selected Focus</span>
+                                </button>
+                            </div>
+
+                            <!-- AI Gym Equipment Photo Scanner -->
                             <div class="rounded-2xl bg-dark-950/70 border border-zinc-800/90 p-4 space-y-4">
-                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 block"><i class="fa-solid fa-camera mr-1.5"></i>AI Gym Equipment Scanner</span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-400 block"><i class="fa-solid fa-camera mr-1.5"></i>Optional: Scan Gym Equipment</span>
                                 <div class="grid grid-cols-2 gap-2.5">
                                     <label class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-dark-950 font-bold text-xs transition-all shadow-md text-center">
                                         <i class="fa-solid fa-camera text-base"></i>
@@ -722,7 +789,7 @@
                                     </label>
                                 </div>
 
-                                <div class="relative rounded-xl bg-dark-900 border-2 border-dashed border-zinc-800 min-h-[150px] flex flex-col items-center justify-center overflow-hidden p-3">
+                                <div class="relative rounded-xl bg-dark-900 border-2 border-dashed border-zinc-800 min-h-[130px] flex flex-col items-center justify-center overflow-hidden p-3">
                                     <div id="gym-placeholder" class="text-center space-y-1">
                                         <i class="fa-solid fa-dumbbell text-zinc-600 text-lg"></i>
                                         <p class="text-xs text-zinc-400">Snap gym floor, rack, or home weights</p>
@@ -730,12 +797,7 @@
                                     <img id="gym-preview-img" src="" alt="Gym Preview" class="hidden w-full max-h-56 object-contain rounded-lg">
                                 </div>
 
-                                <div>
-                                    <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Target Muscle Groups</label>
-                                    <div id="muscle-chips-container" class="flex flex-wrap gap-1.5"></div>
-                                </div>
-
-                                <button id="gym-analyze-btn" onclick="analyzeGym()" disabled class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 disabled:from-zinc-800 disabled:to-zinc-800 disabled:text-zinc-500 text-dark-950 font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg disabled:shadow-none flex items-center justify-center gap-2">
+                                <button id="gym-analyze-btn" onclick="analyzeGym()" disabled class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 disabled:from-zinc-800 disabled:to-zinc-800 disabled:text-zinc-500 text-dark-950 font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg disabled:shadow-none flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                                     <span>Generate AI Workout from Photo</span>
                                 </button>
@@ -1079,6 +1141,8 @@
                     currentLeanMassLbs: 145,
                     targetLeanMassLbs: 155,
                     planType: 'bulking',
+                    gymDaysPerWeek: 4,
+                    gymGoal: 'Build Muscle',
                     lactoseFree: true,
                     trainingStyle: 'Hypertrophy',
                     geminiApiKey: '',
@@ -1332,13 +1396,18 @@
 
             const protein = planType === 'bulking'
                 ? Math.round(safeTargetLbm * 1.1)
-                : Math.round(safeTargetLbm * 1.25);
+                : planType === 'maintaining'
+                    ? Math.round(safeTargetLbm * 1.15)
+                    : Math.round(safeTargetLbm * 1.25);
 
             const calories = planType === 'bulking'
                 ? Math.max(1600, tdee + 350)
-                : Math.max(1350, tdee - 450);
+                : planType === 'maintaining'
+                    ? Math.max(1500, tdee)
+                    : Math.max(1350, tdee - 450);
 
-            const fat = Math.round((calories * (planType === 'bulking' ? 0.25 : 0.27)) / 9);
+            const fatRatio = planType === 'bulking' ? 0.25 : planType === 'maintaining' ? 0.26 : 0.27;
+            const fat = Math.round((calories * fatRatio) / 9);
             const carbs = Math.max(50, Math.round((calories - (protein * 4) - (fat * 9)) / 4));
 
             return { calories, protein, carbs, fat };
@@ -1360,9 +1429,12 @@
             const tgtLbm = document.getElementById('onboard-target-lbm').value;
 
             const bulk = calculateCalibratedMacros(age, w, curLbm, tgtLbm, 'bulking');
+            const maintain = calculateCalibratedMacros(age, w, curLbm, tgtLbm, 'maintaining');
             const cut = calculateCalibratedMacros(age, w, curLbm, tgtLbm, 'cutting');
 
             document.getElementById('preview-bulk-macros').textContent = `${bulk.calories.toLocaleString()} kcal • ${bulk.protein}g P`;
+            const maintEl = document.getElementById('preview-maintain-macros');
+            if (maintEl) maintEl.textContent = `${maintain.calories.toLocaleString()} kcal • ${maintain.protein}g P`;
             document.getElementById('preview-cut-macros').textContent = `${cut.calories.toLocaleString()} kcal • ${cut.protein}g P`;
         };
 
@@ -1413,9 +1485,17 @@
                 targetLeanMassLbs,
                 planType,
                 lactoseFree,
-                trainingStyle: planType === 'bulking' ? 'Hypertrophy' : 'Conditioning',
+                trainingStyle: planType === 'bulking' ? 'Hypertrophy' : planType === 'maintaining' ? 'Strength' : 'Conditioning',
                 goals
             };
+
+            await saveUserCloudState();
+            document.getElementById('onboarding-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            refreshAllUI();
+            const planLabel = planType === 'bulking' ? 'Bulking' : planType === 'maintaining' ? 'Maintain Weight' : 'Cutting';
+            showToast(`${planLabel} plan activated (${goals.calories.toLocaleString()} kcal / ${goals.protein}g protein)!`, "success");
+        };
 
             await saveUserCloudState();
             document.getElementById('onboarding-screen').classList.add('hidden');
@@ -1494,34 +1574,34 @@
             if (!userState) return;
             const p = userState.profile;
             const isBulk = p.planType === 'bulking';
+            const isMaintain = p.planType === 'maintaining';
 
             document.getElementById('header-user-name').textContent = p.name;
             document.getElementById('header-user-avatar').src = p.photoURL;
             const headerBadge = document.getElementById('header-plan-badge');
-            headerBadge.textContent = isBulk ? 'BULKING' : 'CUTTING';
+            headerBadge.textContent = isBulk ? 'BULKING' : isMaintain ? 'MAINTAIN' : 'CUTTING';
             headerBadge.className = isBulk
                 ? "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30"
-                : "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30";
+                : isMaintain
+                    ? "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                    : "text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30";
 
-            document.getElementById('dash-mode-title').textContent = `Active Mode: ${isBulk ? 'Bulking (Lean Surplus)' : 'Cutting (Lean Deficit)'}`;
+            document.getElementById('dash-mode-title').textContent = `Active Mode: ${isBulk ? 'Bulking (Lean Surplus)' : isMaintain ? 'Maintain Weight (Recomp)' : 'Cutting (Lean Deficit)'}`;
             document.getElementById('dash-age-pill').textContent = `${p.age} yrs`;
             document.getElementById('dash-weight-pill').textContent = `${p.weightLbs} lbs`;
             document.getElementById('dash-mode-subtitle').textContent = isBulk
                 ? 'Caloric surplus active • AI Chef & Gym Coach tuned for muscle hypertrophy'
-                : 'Caloric deficit active • AI Chef & Gym Coach tuned for fat loss & lean mass retention';
-
-            const curLbm = Number(p.currentLeanMassLbs) || 145;
-            const tgtLbm = Number(p.targetLeanMassLbs) || 155;
-            const delta = +(tgtLbm - curLbm).toFixed(1);
-            const pctLbm = Math.min(100, Math.max(15, Math.round((Math.min(curLbm, tgtLbm) / Math.max(curLbm, tgtLbm)) * 100)));
+                : isMaintain
+                    ? 'Maintenance calories active • Body recomposition & strength retention'
+                    : 'Caloric deficit active • AI Chef & Gym Coach tuned for fat loss & lean mass retention';
             document.getElementById('dash-lbm-current').textContent = `${curLbm} lbs`;
             document.getElementById('dash-lbm-target').textContent = `${tgtLbm} lbs`;
             document.getElementById('dash-lbm-delta-badge').textContent = delta > 0 ? `+${delta} lbs to go` : delta < 0 ? `${delta} lbs diff` : 'Target Reached!';
             document.getElementById('dash-lbm-bar').style.width = `${pctLbm}%`;
 
             document.getElementById('dash-diet-badge').textContent = p.lactoseFree ? 'Lactose-Free Active' : 'Standard Diet';
-            document.getElementById('meal-plan-context-label').textContent = isBulk ? 'Bulking' : 'Cutting';
-            document.getElementById('dash-fridge-desc').textContent = isBulk ? 'High-protein surplus mass meals' : 'High-volume fat-loss meals';
+            document.getElementById('meal-plan-context-label').textContent = isBulk ? 'Bulking' : isMaintain ? 'Maintain Weight' : 'Cutting';
+            document.getElementById('dash-fridge-desc').textContent = isBulk ? 'High-protein surplus mass meals' : isMaintain ? 'Balanced recomp maintenance meals' : 'High-volume fat-loss meals';
 
             document.getElementById('current-date-display').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
             const totals = userState.meals.reduce((acc, m) => ({
@@ -1596,8 +1676,8 @@
             document.getElementById('pref-user-email').textContent = p.email;
             const prefKeyEl = document.getElementById('pref-input-gemini-key');
             if (prefKeyEl) prefKeyEl.value = p.geminiApiKey || '';
-            document.getElementById('pref-plan-name').textContent = p.planType.toUpperCase();
-            document.getElementById('pref-plan-name').className = isBulk ? 'text-brand-400 uppercase' : 'text-sky-400 uppercase';
+            document.getElementById('pref-plan-name').textContent = isMaintain ? 'MAINTAIN WEIGHT' : p.planType.toUpperCase();
+            document.getElementById('pref-plan-name').className = isBulk ? 'text-brand-400 uppercase' : isMaintain ? 'text-amber-400 uppercase' : 'text-sky-400 uppercase';
             document.getElementById('pref-input-name').value = p.name;
             document.getElementById('pref-input-age').value = p.age;
             document.getElementById('pref-input-weight').value = p.weightLbs;
@@ -1611,15 +1691,237 @@
             document.getElementById('pref-input-training').value = p.trainingStyle || 'Hypertrophy';
 
             renderMuscleChips();
+            const daysSelect = document.getElementById('gym-days-select');
+            const goalSelect = document.getElementById('gym-goal-select');
+            const syncBadge = document.getElementById('gym-plan-sync-badge');
+            if (daysSelect && p.gymDaysPerWeek) daysSelect.value = String(p.gymDaysPerWeek);
+            if (goalSelect && p.gymGoal) goalSelect.value = p.gymGoal;
+            if (syncBadge) {
+                syncBadge.textContent = isBulk ? 'BULKING • SURPLUS' : isMaintain ? 'MAINTAIN • RECOMP' : 'CUTTING • DEFICIT';
+                syncBadge.className = isBulk
+                    ? "text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30"
+                    : isMaintain
+                        ? "text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                        : "text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30";
+            }
+            updateSplitRecommendation(false);
             renderActiveWorkout();
             renderWorkoutHistory();
         }
+        // --- 3. GYM SCANNER, SMART SPLIT CALCULATOR & WORKOUT TRACKER ---
+        const EXERCISE_LIBRARY = {
+            "Chest": [
+                { name: "Incline Dumbbell Bench Press", reps: 10, baseWeight: 50, notes: "30° incline, deep stretch at bottom." },
+                { name: "Flat Barbell Bench Press", reps: 8, baseWeight: 135, notes: "Retract shoulder blades, drive feet." },
+                { name: "Cable Chest Flyes", reps: 12, baseWeight: 30, notes: "Squeeze pecs for 1 second at peak." }
+            ],
+            "Back": [
+                { name: "Lat Pulldown (Wide Grip)", reps: 10, baseWeight: 110, notes: "Pull elbows down to ribs, avoid swinging." },
+                { name: "Chest-Supported Dumbbell Row", reps: 10, baseWeight: 50, notes: "Full scapular stretch & squeeze." },
+                { name: "Seated Cable Row", reps: 12, baseWeight: 100, notes: "Neutral spine, pause at sternum." }
+            ],
+            "Shoulders": [
+                { name: "Seated Dumbbell Overhead Press", reps: 10, baseWeight: 40, notes: "Press smoothly without locking elbows." },
+                { name: "Dumbbell Lateral Raises", reps: 15, baseWeight: 20, notes: "Lead with elbows, control the descent." },
+                { name: "Rear Delt Cable / Pec-Deck Fly", reps: 15, baseWeight: 55, notes: "Keep traps relaxed, isolate rear delts." }
+            ],
+            "Arms": [
+                { name: "Incline Dumbbell Bicep Curl", reps: 12, baseWeight: 25, notes: "Elbows pinned back for long-head stretch." },
+                { name: "Rope Tricep Pushdowns", reps: 12, baseWeight: 45, notes: "Spread rope apart at bottom lockout." },
+                { name: "EZ-Bar Hammer / Preacher Curl", reps: 10, baseWeight: 55, notes: "Strict form, 2-second negative." }
+            ],
+            "Legs": [
+                { name: "Barbell Back Squat / Hack Squat", reps: 8, baseWeight: 165, notes: "Break parallel, drive through mid-foot." },
+                { name: "Romanian Deadlift (RDL)", reps: 10, baseWeight: 135, notes: "Hinge hips back until hamstring stretch." },
+                { name: "Leg Extension & Seated Leg Curl", reps: 12, baseWeight: 95, notes: "Controlled tempo, full contraction." }
+            ],
+            "Core": [
+                { name: "Hanging Leg Raises", reps: 12, baseWeight: 0, notes: "Curl pelvis upward, avoid momentum." },
+                { name: "Weighted Cable Crunches", reps: 15, baseWeight: 60, notes: "Exhale hard at bottom contraction." }
+            ],
+            "Full Body": [
+                { name: "Trap Bar Deadlift / Barbell Squat", reps: 8, baseWeight: 155, notes: "Brace core tightly before each rep." },
+                { name: "Incline Dumbbell Press", reps: 10, baseWeight: 50, notes: "Controlled chest & front delt drive." },
+                { name: "Pull-Ups / Lat Pulldown", reps: 10, baseWeight: 110, notes: "Full range of motion." }
+            ]
+        };
 
-        window.removeLoggedMeal = async (idx) => {
-            userState.meals.splice(idx, 1);
+        let currentCalculatedSplit = [];
+
+        function computeWeeklySplit(days, priorityMuscles, planType, gymGoal) {
+            const focusStr = priorityMuscles.length ? priorityMuscles.join(' & ') : 'Full Body';
+            const templates = {
+                2: [
+                    { day: "Day 1", name: `Upper Body (${priorityMuscles.filter(m => ["Chest","Back","Shoulders","Arms"].includes(m)).join('/') || 'Push/Pull'})`, muscles: ["Chest", "Back", "Shoulders", "Arms"] },
+                    { day: "Day 2", name: "Lower Body & Core Power", muscles: ["Legs", "Core"] }
+                ],
+                3: [
+                    { day: "Day 1", name: "Push (Chest, Shoulders, Triceps)", muscles: ["Chest", "Shoulders", "Arms"] },
+                    { day: "Day 2", name: "Pull (Back, Rear Delts, Biceps)", muscles: ["Back", "Arms"] },
+                    { day: "Day 3", name: "Legs & Core Foundation", muscles: ["Legs", "Core"] }
+                ],
+                4: [
+                    { day: "Day 1", name: `Upper Power (${focusStr} Focus)`, muscles: priorityMuscles.slice(0, 3).length ? priorityMuscles.slice(0, 3) : ["Chest", "Back", "Shoulders"] },
+                    { day: "Day 2", name: "Lower Body Strength & Glutes", muscles: ["Legs", "Core"] },
+                    { day: "Day 3", name: "Upper Hypertrophy & Arms", muscles: ["Chest", "Back", "Arms"] },
+                    { day: "Day 4", name: "Lower Hypertrophy & Shoulders", muscles: ["Legs", "Shoulders", "Core"] }
+                ],
+                5: [
+                    { day: "Day 1", name: "Upper Body Strength", muscles: ["Chest", "Back", "Shoulders"] },
+                    { day: "Day 2", name: "Lower Body Strength", muscles: ["Legs", "Core"] },
+                    { day: "Day 3", name: "Push Hypertrophy", muscles: ["Chest", "Shoulders", "Arms"] },
+                    { day: "Day 4", name: "Pull Hypertrophy", muscles: ["Back", "Arms"] },
+                    { day: "Day 5", name: `Priority Specialization (${focusStr})`, muscles: priorityMuscles.length ? priorityMuscles : ["Legs", "Shoulders"] }
+                ],
+                6: [
+                    { day: "Day 1", name: "Push A (Chest Focus)", muscles: ["Chest", "Shoulders", "Arms"] },
+                    { day: "Day 2", name: "Pull A (Back Width)", muscles: ["Back", "Arms"] },
+                    { day: "Day 3", name: "Legs A (Quad Focus)", muscles: ["Legs", "Core"] },
+                    { day: "Day 4", name: "Push B (Shoulder & Arms)", muscles: ["Shoulders", "Chest", "Arms"] },
+                    { day: "Day 5", name: "Pull B (Back Thickness)", muscles: ["Back", "Arms"] },
+                    { day: "Day 6", name: `Legs B & ${priorityMuscles[0] || 'Core'} Specialization`, muscles: Array.from(new Set(["Legs", "Core", priorityMuscles[0] || "Arms"])) }
+                ]
+            };
+
+            const baseDays = templates[days] || templates[4];
+            let schemeNote = "";
+            if (planType === 'bulking') {
+                schemeNote = gymGoal === 'Build Strength'
+                    ? "Bulking + Strength: 4 sets × 5–7 heavy reps • 2–3m rest • Progressive overload"
+                    : "Bulking + Hypertrophy: 3–4 sets × 8–12 reps • High volume surplus growth";
+            } else if (planType === 'maintaining') {
+                schemeNote = "Maintain + Recomp: 3 sets × 8–10 reps • Add +1 priority set on focus body parts";
+            } else {
+                schemeNote = "Cutting + Shred: 3 sets × 10–15 reps • 60s rest • High metabolic density";
+            }
+
+            return { daysList: baseDays, schemeNote };
+        }
+
+        window.updateSplitRecommendation = async (shouldSave = true) => {
+            const daysEl = document.getElementById('gym-days-select');
+            const goalEl = document.getElementById('gym-goal-select');
+            const box = document.getElementById('calculated-split-box');
+            if (!daysEl || !goalEl || !box || !userState) return;
+
+            const days = Number(daysEl.value) || 4;
+            const gymGoal = goalEl.value || 'Build Muscle';
+            const planType = userState.profile.planType || 'bulking';
+
+            userState.profile.gymDaysPerWeek = days;
+            userState.profile.gymGoal = gymGoal;
+
+            const { daysList, schemeNote } = computeWeeklySplit(days, selectedMuscles, planType, gymGoal);
+            currentCalculatedSplit = daysList;
+
+            const splitNames = { 2: "2-Day Upper / Lower", 3: "3-Day Push / Pull / Legs", 4: "4-Day Upper / Lower Split", 5: "5-Day Power + Hypertrophy", 6: "6-Day PPL Specialization" };
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-white">${splitNames[days] || `${days}-Day Split`}</span>
+                    <span class="text-[10px] font-mono text-brand-400">${days}x / wk</span>
+                </div>
+                <p class="text-[11px] text-zinc-400 leading-snug">${schemeNote}</p>
+                <div class="space-y-1.5 pt-1 max-h-44 overflow-y-auto pr-0.5">
+                    ${daysList.map((d, idx) => `
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-dark-950/90 border border-zinc-800/80 text-[11px]">
+                            <div class="min-w-0">
+                                <span class="font-mono font-bold text-amber-400 mr-1.5">${d.day}:</span>
+                                <span class="text-zinc-200 font-medium truncate">${d.name}</span>
+                            </div>
+                            <button type="button" onclick="loadSplitDayWorkout(${idx})" class="shrink-0 px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-brand-500 hover:text-dark-950 text-brand-400 font-bold text-[10px] transition-colors">
+                                Load
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            if (shouldSave) await saveUserCloudState();
+        };
+
+        function buildExercisesForMuscles(muscles, planType, gymGoal) {
+            const targetList = muscles.length ? muscles : ["Chest", "Back", "Legs"];
+            const isStrength = gymGoal === 'Build Strength';
+            const isCut = planType === 'cutting' || gymGoal === 'Lean Tone & Shred' || gymGoal === 'Athletic Conditioning';
+            const isBulk = planType === 'bulking';
+
+            const setsCount = isBulk ? 4 : 3;
+            const repAdjust = isStrength ? -3 : isCut ? 3 : 0;
+            const weightMult = isStrength ? 1.15 : isCut ? 0.9 : 1.0;
+
+            const exercises = [];
+            targetList.forEach(muscle => {
+                const pool = EXERCISE_LIBRARY[muscle] || EXERCISE_LIBRARY["Full Body"];
+                const picks = targetList.length === 1 ? pool.slice(0, 3) : pool.slice(0, 2);
+                picks.forEach(item => {
+                    const reps = Math.max(5, item.reps + repAdjust);
+                    const weight = item.baseWeight > 0 ? Math.round((item.baseWeight * weightMult) / 5) * 5 : 0;
+                    exercises.push({
+                        name: item.name,
+                        targetMuscle: muscle,
+                        notes: `${item.notes} (${planType.toUpperCase()} • ${gymGoal})`,
+                        sets: Array.from({ length: setsCount }, () => ({
+                            weight,
+                            reps,
+                            completed: false
+                        }))
+                    });
+                });
+            });
+            return exercises;
+        }
+
+        window.loadSplitDayWorkout = async (dayIdx) => {
+            const dayObj = currentCalculatedSplit[dayIdx];
+            if (!dayObj) return;
+            const p = userState.profile;
+            const gymGoal = document.getElementById('gym-goal-select')?.value || p.gymGoal || 'Build Muscle';
+
+            userState.activeWorkout = {
+                title: `${dayObj.day}: ${dayObj.name}`,
+                equipmentDetected: [`${p.planType.toUpperCase()} Mode`, gymGoal],
+                exercises: buildExercisesForMuscles(dayObj.muscles, p.planType, gymGoal)
+            };
+            sessionStartTime = Date.now();
             await saveUserCloudState();
-            refreshAllUI();
-            showToast("Meal removed.", "info");
+            renderActiveWorkout();
+            showToast(`Loaded "${dayObj.name}" into Active Workout Logger!`, "success");
+        };
+
+        window.generateWorkoutFromGoals = async () => {
+            const p = userState.profile;
+            const gymGoal = document.getElementById('gym-goal-select')?.value || 'Build Muscle';
+            const focusTitle = selectedMuscles.join(' + ');
+
+            userState.activeWorkout = {
+                title: `${focusTitle} — ${gymGoal} (${p.planType.toUpperCase()})`,
+                equipmentDetected: [`${p.planType.toUpperCase()} Calibration`, `${p.gymDaysPerWeek || 4}x/Week Split`],
+                exercises: buildExercisesForMuscles(selectedMuscles, p.planType, gymGoal)
+            };
+            sessionStartTime = Date.now();
+            await saveUserCloudState();
+            renderActiveWorkout();
+            showToast(`Built ${focusTitle} workout calibrated to your ${p.planType} plan!`, "success");
+        };
+
+        function renderMuscleChips() {
+            const container = document.getElementById('muscle-chips-container');
+            if (!container) return;
+            container.innerHTML = MUSCLE_OPTIONS.map(m => {
+                const active = selectedMuscles.includes(m);
+                return `<button type="button" onclick="toggleMuscleChip('${m}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all ${active ? 'bg-brand-500 text-dark-950 shadow-sm' : 'bg-zinc-900 text-zinc-400 border border-zinc-800 hover:text-white'}">${m}</button>`;
+            }).join('');
+        }
+
+        window.toggleMuscleChip = (muscle) => {
+            if (selectedMuscles.includes(muscle)) {
+                if (selectedMuscles.length > 1) selectedMuscles = selectedMuscles.filter(m => m !== muscle);
+            } else {
+                selectedMuscles.push(muscle);
+            }
+            renderMuscleChips();
+            updateSplitRecommendation(false);
         };
 
         window.openResetModal = () => document.getElementById('reset-modal').classList.remove('hidden');
