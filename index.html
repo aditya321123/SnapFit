@@ -139,10 +139,10 @@
                 <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-left space-y-1.5">
                     <div class="flex items-center gap-2 text-amber-400 font-bold text-xs">
                         <i class="fa-solid fa-triangle-exclamation"></i>
-                        <span>AI Processing & Gemini Account Notice</span>
+                        <span>AI Processing & Gemini Key Notice</span>
                     </div>
                     <p class="text-[11px] text-zinc-300 leading-relaxed">
-                        By signing in, SnapFit AI requests permission to process your meal, fridge, and gym photos using <strong>your signed-in Google / Gemini account quota</strong>. Images are sent directly from your device to Google's Gemini API under your Google account's terms and API usage limits.
+                        By signing in, SnapFit AI stores your profile and meals in your isolated cloud account and processes meal, fridge, and gym photos using <strong>your own Gemini API key</strong> saved to your profile (under Google's API terms and quota).
                     </p>
                 </div>
 
@@ -778,23 +778,27 @@
                             <div class="flex items-center gap-4">
                                 <img id="pref-user-avatar" src="https://placehold.co/96x96/10b981/09090b?text=U" alt="Profile" class="w-16 h-16 rounded-2xl object-cover border-2 border-brand-500/40">
                                 <div>
-                                    <span id="pref-auth-provider" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Google & Gemini Account</span>
+                                    <span id="pref-auth-provider" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Google Account</span>
                                     <h2 id="pref-user-display" class="text-xl font-extrabold text-white mt-1">Athlete</h2>
                                     <p id="pref-user-email" class="text-xs text-zinc-400">athlete@snapfit.ai</p>
                                 </div>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button onclick="reauthorizeGeminiToken()" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition-all flex items-center gap-2">
-                                    <i class="fa-solid fa-key"></i> Refresh Gemini Token
-                                </button>
                                 <button onclick="handleSignOut()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-red-950/60 text-zinc-200 hover:text-red-300 border border-zinc-700 hover:border-red-800/60 text-xs font-bold transition-all flex items-center gap-2">
                                     <i class="fa-solid fa-right-from-bracket"></i> Sign Out / Switch User
                                 </button>
                             </div>
                         </div>
-                        <div class="p-3 rounded-2xl bg-dark-950/80 border border-zinc-800/80 flex items-center justify-between gap-3 text-xs">
-                            <span class="text-zinc-400"><i class="fa-solid fa-microchip text-brand-400 mr-1.5"></i>AI Processing Engine: <strong id="pref-gemini-status" class="text-white">Connected to Google Account</strong></span>
-                            <span class="text-[11px] font-mono text-zinc-500">Quota: User Google Account</span>
+                        <div class="p-3.5 rounded-2xl bg-dark-950/80 border border-zinc-800/80 space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span class="text-zinc-300 font-semibold"><i class="fa-solid fa-key text-amber-400 mr-1.5"></i>Personal Gemini API Key (For Photo Scanners)</span>
+                                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[11px] font-mono text-brand-400 hover:underline">Get Free Key at Google AI Studio →</a>
+                            </div>
+                            <div class="flex gap-2">
+                                <input type="password" id="pref-input-gemini-key" placeholder="AIzaSy... (Saved privately to your account)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-dark-900 border border-zinc-800 text-white font-mono text-base sm:text-xs focus:outline-none focus:border-brand-500">
+                                <button type="button" onclick="savePreferences()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-dark-950 font-extrabold text-xs shrink-0">Save Key</button>
+                            </div>
+                            <p class="text-[11px] text-zinc-500">Disclaimer: Your meal, fridge, and gym images are sent directly to Google's Gemini API using your personal API key & quota.</p>
                         </div>
                     </div>
 
@@ -976,11 +980,9 @@
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // --- GEMINI & FIREBASE CONFIGURATION ---
-        const apiKey = "";
+        const apiKey = "AQ.Ab8RN6J1Vuuozf7u4iCjINfylevAhYzGpUwRVocp1zjKh4hkOQ";
         const GEMINI_MODEL = "gemini-3-flash-preview";
-        const GEMINI_OAUTH_SCOPE = "https://www.googleapis.com/auth/generative-language";
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'snapfit-ai-default';
-        let googleGeminiAccessToken = null;
 
         // Embedded Firebase Web App Configuration (snapfit-ai-c0d6f)
         const CUSTOM_FIREBASE_CONFIG = {
@@ -1038,6 +1040,7 @@
                     planType: 'bulking',
                     lactoseFree: true,
                     trainingStyle: 'Hypertrophy',
+                    geminiApiKey: '',
                     goals: { calories: 2850, protein: 170, carbs: 365, fat: 79 }
                 },
                 meals: [],
@@ -1190,7 +1193,6 @@
 
         function buildGoogleProvider(forceSelect = false) {
             const provider = new GoogleAuthProvider();
-            provider.addScope(GEMINI_OAUTH_SCOPE);
             if (forceSelect) {
                 provider.setCustomParameters({ prompt: 'select_account' });
             }
@@ -1200,19 +1202,14 @@
         window.signInWithGoogle = async (forceSelect = false) => {
             if (!auth) {
                 document.getElementById('firebase-setup-banner').classList.remove('hidden');
-                showToast("Firebase configuration is required for Google & Gemini Sign-In.", "error");
+                showToast("Firebase configuration is required for Google Sign-In.", "error");
                 return;
             }
             try {
                 await setPersistence(auth, browserLocalPersistence);
                 const provider = buildGoogleProvider(forceSelect);
-                const result = await signInWithPopup(auth, provider);
-                const credential = GoogleAuthProvider.credentialFromResult(result);
-                if (credential?.accessToken) {
-                    googleGeminiAccessToken = credential.accessToken;
-                    setSessionCookie('snapfit_gemini_oauth', credential.accessToken, 1);
-                }
-                showToast("Signed in with Google & Gemini!", "success");
+                await signInWithPopup(auth, provider);
+                showToast("Signed in with Google!", "success");
             } catch (err) {
                 console.warn("Popup sign-in issue:", err.code, err.message);
                 if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
@@ -1229,10 +1226,6 @@
             }
         };
 
-        window.reauthorizeGeminiToken = async () => {
-            await window.signInWithGoogle(false);
-        };
-
         window.resumeSavedSession = async () => {
             if (auth && auth.currentUser) {
                 await handleAuthenticatedUser(auth.currentUser);
@@ -1243,8 +1236,6 @@
 
         window.handleSignOut = async () => {
             try {
-                googleGeminiAccessToken = null;
-                clearSessionCookie('snapfit_gemini_oauth');
                 if (auth) await signOut(auth);
                 currentUser = null;
                 userState = null;
@@ -1273,9 +1264,6 @@
 
         async function handleAuthenticatedUser(user) {
             currentUser = user;
-            if (!googleGeminiAccessToken) {
-                googleGeminiAccessToken = getSessionCookie('snapfit_gemini_oauth');
-            }
             userState = await loadUserCloudState(user);
             saveRememberedProfile(user, userState.profile);
 
@@ -1418,6 +1406,8 @@
             userState.profile.targetLeanMassLbs = Number(document.getElementById('pref-input-target-lbm').value) || 155;
             userState.profile.lactoseFree = document.getElementById('pref-input-lactose').checked;
             userState.profile.trainingStyle = document.getElementById('pref-input-training').value;
+            const keyInput = document.getElementById('pref-input-gemini-key');
+            if (keyInput) userState.profile.geminiApiKey = keyInput.value.trim();
             userState.profile.goals = {
                 calories: Number(document.getElementById('pref-input-cal').value) || 2500,
                 protein: Number(document.getElementById('pref-input-pro').value) || 160,
@@ -1563,9 +1553,8 @@
             document.getElementById('pref-user-avatar').src = p.photoURL;
             document.getElementById('pref-user-display').textContent = p.name;
             document.getElementById('pref-user-email').textContent = p.email;
-            document.getElementById('pref-gemini-status').textContent = googleGeminiAccessToken
-                ? `Connected (${p.email})`
-                : 'Re-authenticate to refresh 1-hr OAuth token';
+            const prefKeyEl = document.getElementById('pref-input-gemini-key');
+            if (prefKeyEl) prefKeyEl.value = p.geminiApiKey || '';
             document.getElementById('pref-plan-name').textContent = p.planType.toUpperCase();
             document.getElementById('pref-plan-name').className = isBulk ? 'text-brand-400 uppercase' : 'text-sky-400 uppercase';
             document.getElementById('pref-input-name').value = p.name;
@@ -1622,19 +1611,13 @@
         };
 
         async function callGeminiVision(promptText, imageObj, responseSchema) {
-            const token = googleGeminiAccessToken || getSessionCookie('snapfit_gemini_oauth');
-            if (!token && !apiKey) {
-                throw new Error("Google/Gemini OAuth session expired. Click 'Refresh Gemini Token' in Preferences or sign in again.");
+            const activeKey = (userState?.profile?.geminiApiKey || '').trim() || apiKey;
+            if (!activeKey) {
+                switchTab('preferences');
+                throw new Error("Add your free Gemini API key in Preferences first to scan photos!");
             }
 
-            const url = apiKey
-                ? `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`
-                : `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-
-            const headers = { 'Content-Type': 'application/json' };
-            if (!apiKey && token) {
-                headers['Authorization'] = `Bearer ${token}`;
-            }
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${activeKey}`;
 
             const payload = {
                 contents: [{
@@ -1654,7 +1637,7 @@
             for (let attempt = 0; attempt < 3; attempt++) {
                 const response = await fetch(url, {
                     method: 'POST',
-                    headers,
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
                 if (response.ok) {
@@ -1663,8 +1646,9 @@
                     if (!rawText) throw new Error("Empty response from Gemini Vision.");
                     return JSON.parse(rawText);
                 }
-                if (response.status === 401 || response.status === 403) {
-                    throw new Error("Gemini access unauthorized or token expired. Click 'Refresh Gemini Token' in Preferences.");
+                if (response.status === 400 || response.status === 401 || response.status === 403) {
+                    switchTab('preferences');
+                    throw new Error("Invalid Gemini API key. Check your key in Preferences.");
                 }
                 if (attempt < 2) {
                     await new Promise(r => setTimeout(r, delay));
@@ -2245,15 +2229,7 @@
         renderRememberedBadge();
         if (auth) {
             setPersistence(auth, browserLocalPersistence).catch(() => {});
-            getRedirectResult(auth).then((res) => {
-                if (res) {
-                    const cred = GoogleAuthProvider.credentialFromResult(res);
-                    if (cred?.accessToken) {
-                        googleGeminiAccessToken = cred.accessToken;
-                        setSessionCookie('snapfit_gemini_oauth', cred.accessToken, 1);
-                    }
-                }
-            }).catch(() => {});
+            getRedirectResult(auth).catch(() => {});
 
             onAuthStateChanged(auth, async (user) => {
                 if (user) {
