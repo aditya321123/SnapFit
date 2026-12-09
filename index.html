@@ -609,7 +609,7 @@
                                 </label>
                             </div>
 
-                            <div id="meal-preview-container" class="relative rounded-2xl bg-dark-950 border-2 border-dashed border-zinc-800 min-h-[240px] flex flex-col items-center justify-center overflow-hidden p-4">
+                            <div id="meal-preview-container" class="relative rounded-2xl bg-dark-950 border-2 border-dashed border-zinc-800 min-h-[210px] flex flex-col items-center justify-center overflow-hidden p-4">
                                 <div id="meal-placeholder" class="text-center space-y-2">
                                     <div class="w-12 h-12 rounded-full bg-zinc-900 mx-auto flex items-center justify-center text-zinc-500">
                                         <i class="fa-solid fa-utensils text-lg"></i>
@@ -617,12 +617,37 @@
                                     <p class="text-sm text-zinc-400 font-medium">No meal photo selected yet</p>
                                     <p class="text-xs text-zinc-600">Supports JPG, PNG, WEBP</p>
                                 </div>
-                                <img id="meal-preview-img" src="" alt="Meal Preview" class="hidden w-full max-h-80 object-contain rounded-xl">
+                                <img id="meal-preview-img" src="" alt="Meal Preview" class="hidden w-full max-h-72 object-contain rounded-xl">
+                            </div>
+
+                            <!-- Optional (Highly Recommended) Manual Ingredients & Hidden Calories Input -->
+                            <div class="rounded-2xl bg-dark-950/90 border border-brand-500/35 p-4 space-y-2.5 shadow-inner">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label for="meal-ingredients-input" class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                                        <i class="fa-solid fa-list-check text-brand-400"></i>
+                                        <span>Meal Ingredients & Portions</span>
+                                    </label>
+                                    <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30">
+                                        Optional • Highly Recommended
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-zinc-400 leading-relaxed">
+                                    Add hidden calories (olive oil, butter, sauces, protein powder, or exact oz/grams) so AI combines your <strong class="text-zinc-200">completed meal photo + ingredients</strong> for pinpoint macros.
+                                </p>
+                                <textarea id="meal-ingredients-input" rows="3" oninput="updateMealAnalyzeButtonState()" placeholder="e.g., 8 oz grilled chicken breast, 1 cup cooked jasmine rice, 1 tbsp olive oil, 2 tbsp teriyaki glaze, steamed broccoli..." class="w-full p-3 rounded-xl bg-dark-900 border border-zinc-800 text-zinc-100 placeholder-zinc-600 text-base sm:text-xs leading-relaxed focus:outline-none focus:border-brand-500 transition-colors"></textarea>
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button type="button" onclick="appendMealIngredientHint('1 tbsp olive oil')" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-mono text-zinc-300">+ 1 tbsp olive oil</button>
+                                        <button type="button" onclick="appendMealIngredientHint('1 scoop whey protein')" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-mono text-zinc-300">+ 1 scoop protein</button>
+                                        <button type="button" onclick="appendMealIngredientHint('2 tbsp sauce/dressing')" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] font-mono text-zinc-300">+ 2 tbsp sauce</button>
+                                    </div>
+                                    <button type="button" onclick="clearMealIngredients()" class="text-[10px] font-mono text-zinc-500 hover:text-zinc-300">Clear</button>
+                                </div>
                             </div>
 
                             <button id="meal-analyze-btn" onclick="analyzeMeal()" disabled class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-brand-500 to-emerald-400 disabled:from-zinc-800 disabled:to-zinc-800 disabled:text-zinc-500 text-dark-950 font-extrabold text-sm tracking-wide transition-all shadow-lg disabled:shadow-none flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>Analyze Meal & Macros</span>
+                                <span id="meal-analyze-btn-label">Analyze Meal & Macros</span>
                             </button>
                         </div>
 
@@ -1934,6 +1959,42 @@
         };
 
         // --- IMAGE UPLOAD & GEMINI VISION API (USER OAUTH TOKEN + FALLBACK) ---
+        window.updateMealAnalyzeButtonState = () => {
+            const btn = document.getElementById('meal-analyze-btn');
+            const label = document.getElementById('meal-analyze-btn-label');
+            const ingText = (document.getElementById('meal-ingredients-input')?.value || '').trim();
+            const hasPhoto = Boolean(uploadedImages.meal);
+            const hasIngredients = ingText.length > 0;
+
+            if (btn) btn.disabled = !(hasPhoto || hasIngredients);
+            if (label) {
+                if (hasPhoto && hasIngredients) {
+                    label.textContent = "Analyze Photo + Ingredients";
+                } else if (hasPhoto) {
+                    label.textContent = "Analyze Meal Photo & Macros";
+                } else if (hasIngredients) {
+                    label.textContent = "Calculate Macros from Ingredients";
+                } else {
+                    label.textContent = "Analyze Meal & Macros";
+                }
+            }
+        };
+
+        window.appendMealIngredientHint = (snippet) => {
+            const el = document.getElementById('meal-ingredients-input');
+            if (!el) return;
+            const current = el.value.trim();
+            el.value = current ? `${current}, ${snippet}` : snippet;
+            window.updateMealAnalyzeButtonState();
+            el.focus();
+        };
+
+        window.clearMealIngredients = () => {
+            const el = document.getElementById('meal-ingredients-input');
+            if (el) el.value = '';
+            window.updateMealAnalyzeButtonState();
+        };
+
         window.handleImageUpload = (event, type) => {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -1947,7 +2008,11 @@
                 const imgEl = document.getElementById(`${type}-preview-img`);
                 imgEl.src = dataUrl;
                 imgEl.classList.remove('hidden');
-                document.getElementById(`${type}-analyze-btn`).disabled = false;
+                if (type === 'meal') {
+                    window.updateMealAnalyzeButtonState();
+                } else {
+                    document.getElementById(`${type}-analyze-btn`).disabled = false;
+                }
             };
             reader.readAsDataURL(file);
         };
@@ -1961,13 +2026,15 @@
 
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${activeKey}`;
 
+            const userParts = [{ text: promptText }];
+            if (imageObj && imageObj.base64) {
+                userParts.push({ inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 } });
+            }
+
             const payload = {
                 contents: [{
                     role: "user",
-                    parts: [
-                        { text: promptText },
-                        { inlineData: { mimeType: imageObj.mimeType, data: imageObj.base64 } }
-                    ]
+                    parts: userParts
                 }],
                 generationConfig: {
                     responseMimeType: "application/json",
@@ -2004,7 +2071,9 @@
 
         // --- 1. ANALYZE MEAL ---
         window.analyzeMeal = async () => {
-            if (!uploadedImages.meal) return;
+            const manualIngredients = (document.getElementById('meal-ingredients-input')?.value || '').trim();
+            if (!uploadedImages.meal && !manualIngredients) return;
+
             const p = userState.profile;
             document.getElementById('meal-results-empty').classList.add('hidden');
             document.getElementById('meal-results-content').classList.add('hidden');
@@ -2036,15 +2105,34 @@
                 required: ["mealName", "calories", "protein", "carbs", "fat", "containsDairy", "coachVerdict", "items"]
             };
 
-            const prompt = `Analyze this meal photo for a ${p.age}-year-old athlete (${p.weightLbs} lbs, current lean mass ${p.currentLeanMassLbs} lbs, target lean mass ${p.targetLeanMassLbs} lbs) currently on a ${p.planType.toUpperCase()} plan (${p.goals.calories} kcal, ${p.goals.protein}g protein daily target). Lactose-free preference: ${p.lactoseFree}. Estimate realistic portions, calories, macros, detect any dairy/lactose, and give a concise coach verdict.`;
+            const hasPhoto = Boolean(uploadedImages.meal);
+            const hasIng = manualIngredients.length > 0;
+
+            let sourceInstruction = "";
+            if (hasPhoto && hasIng) {
+                sourceInstruction = `You are given BOTH a photo of the completed meal AND the user's manually listed ingredients/portions: "${manualIngredients}". Cross-reference the visual portion sizes in the photo with the exact user-listed ingredients (especially cooking oils, butter, sauces, dressings, seasonings, or weighed portions that aren't obvious visually) to produce highly accurate updated calories and macros.`;
+            } else if (hasPhoto) {
+                sourceInstruction = `Analyze this completed meal photo and estimate realistic portions, calories, and macros.`;
+            } else {
+                sourceInstruction = `Calculate exact calories and macros from the user's manually entered meal ingredients and portions: "${manualIngredients}".`;
+            }
+
+            const prompt = `${sourceInstruction} Athlete profile: ${p.age}-year-old (${p.weightLbs} lbs, current lean mass ${p.currentLeanMassLbs} lbs, target lean mass ${p.targetLeanMassLbs} lbs) currently on a ${p.planType.toUpperCase()} plan (${p.goals.calories} kcal, ${p.goals.protein}g protein daily target). Lactose-free preference: ${p.lactoseFree}. Detect any dairy/lactose across the photo and/or ingredient list, list each itemized component with calories, and give a concise coach verdict.`;
 
             try {
                 const res = await callGeminiVision(prompt, uploadedImages.meal, schema);
                 lastAnalyzedMeal = res;
+                const modeBadgeHtml = (hasPhoto && hasIng)
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 border border-brand-500/30 mb-1.5"><i class="fa-solid fa-layer-group"></i> Photo + Ingredients Verified</span>`
+                    : hasPhoto
+                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700 mb-1.5"><i class="fa-solid fa-camera"></i> Photo Vision Estimate (Tip: Add ingredients for higher precision)</span>`
+                        : `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 mb-1.5"><i class="fa-solid fa-list-check"></i> Ingredients Breakdown</span>`;
+
                 const contentEl = document.getElementById('meal-results-content');
                 contentEl.innerHTML = `
                     <div class="flex items-start justify-between gap-3">
                         <div>
+                            ${modeBadgeHtml}
                             <h3 class="text-lg font-extrabold text-white">${res.mealName}</h3>
                             <p class="text-xs text-zinc-400 mt-0.5">${res.coachVerdict}</p>
                         </div>
@@ -2071,7 +2159,7 @@
                         </div>
                     </div>
                     <div class="space-y-1.5">
-                        <span class="text-[11px] font-mono uppercase text-zinc-500">Detected Items</span>
+                        <span class="text-[11px] font-mono uppercase text-zinc-500">Detected & Listed Items</span>
                         ${res.items.map(it => `
                             <div class="flex justify-between text-xs py-1.5 border-b border-zinc-800/70">
                                 <span class="text-zinc-200">${it.name} <span class="text-zinc-500">(${it.portion})</span></span>
