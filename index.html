@@ -1273,22 +1273,57 @@
         };
 
         // --- AUTHENTICATION & CLOUD PERSISTENCE ---
+        function withTimeout(promise, ms = 2500) {
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(new Error("Cloud sync timeout")), ms))
+            ]);
+        }
+
+        function loadLocalCachedState(uid) {
+            try {
+                const raw = localStorage.getItem(`snapfit_state_${uid}`);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveLocalCachedState(uid, state) {
+            try {
+                localStorage.setItem(`snapfit_state_${uid}`, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Local cache write skipped:", e);
+            }
+        }
+
         async function loadUserCloudState(user) {
             const defaultState = getDefaultUserState(user);
-            if (!db || !user) return defaultState;
+            const cached = user ? loadLocalCachedState(user.uid) : null;
+            const baseState = cached ? {
+                ...defaultState,
+                ...cached,
+                profile: {
+                    ...defaultState.profile,
+                    ...(cached.profile || {}),
+                    goals: { ...defaultState.profile.goals, ...(cached.profile?.goals || {}) }
+                }
+            } : defaultState;
+
+            if (!db || !user) return baseState;
             try {
                 const userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profileData', 'state');
-                const snap = await getDoc(userDocRef);
+                const snap = await withTimeout(getDoc(userDocRef), 2500);
                 if (snap.exists()) {
                     const data = snap.data();
                     const merged = {
-                        ...defaultState,
+                        ...baseState,
                         ...data,
                         profile: {
-                            ...defaultState.profile,
+                            ...baseState.profile,
                             ...(data.profile || {}),
                             goals: {
-                                ...defaultState.profile.goals,
+                                ...baseState.profile.goals,
                                 ...(data.profile?.goals || {})
                             }
                         }
@@ -1301,24 +1336,28 @@
                         merged.todayDate = todayStr;
                         merged.meals = [];
                     }
+                    saveLocalCachedState(user.uid, merged);
                     return merged;
                 }
             } catch (err) {
-                console.warn("Firestore read fallback:", err);
+                console.warn("Firestore read fast-fallback:", err.message);
             }
-            return defaultState;
+            const todayStr = new Date().toISOString().split('T')[0];
+            if (baseState.todayDate !== todayStr) {
+                baseState.todayDate = todayStr;
+                baseState.meals = [];
+            }
+            return baseState;
         }
 
-        async function saveUserCloudState() {
-            if (!currentUser || !userState) return;
+        function saveUserCloudState() {
+            if (!currentUser || !userState) return Promise.resolve();
             saveRememberedProfile(currentUser, userState.profile);
-            if (!db) return;
-            try {
-                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profileData', 'state');
-                await setDoc(userDocRef, JSON.parse(JSON.stringify(userState)), { merge: true });
-            } catch (err) {
-                console.warn("Firestore save error:", err);
-            }
+            saveLocalCachedState(currentUser.uid, userState);
+            if (!db) return Promise.resolve();
+            const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profileData', 'state');
+            return withTimeout(setDoc(userDocRef, JSON.parse(JSON.stringify(userState)), { merge: true }), 3000)
+                .catch(err => console.warn("Background cloud sync:", err.message));
         }
 
         function buildGoogleProvider(forceSelect = false) {
@@ -1394,6 +1433,25 @@
 
         async function handleAuthenticatedUser(user) {
             currentUser = user;
+            const cached = loadLocalCachedState(user.uid);
+            if (cached) {
+                userState = {
+                    ...getDefaultUserState(user),
+                    ...cached,
+                    profile: {
+                        ...getDefaultUserState(user).profile,
+                        ...(cached.profile || {}),
+                        goals: { ...getDefaultUserState(user).profile.goals, ...(cached.profile?.goals || {}) }
+                    }
+                };
+                document.getElementById('auth-screen').classList.add('hidden');
+                if (userState.onboarded) {
+                    document.getElementById('onboarding-screen').classList.add('hidden');
+                    document.getElementById('app-shell').classList.remove('hidden');
+                    refreshAllUI();
+                }
+            }
+
             userState = await loadUserCloudState(user);
             saveRememberedProfile(user, userState.profile);
 
@@ -1419,48 +1477,48 @@
             const ageFactor = safeAge > 30 ? Math.max(0.9, 1 - ((safeAge - 30) * 0.0025)) : 1.0;
             const tdee = Math.round(baseBmr * ageFactor * 1.55);
 
-            const protein = planType === 'bulking'
-                ? Math.round(safeTargetLbm * 1.1)
-                : planType === 'maintaining'
-                    ? Math.round(safeTargetLbm * 1.15)
-                    : Math.round(safeTargetLbm * 1.25);
-
-            const calories = planType === 'bulking'
-                ? Math.max(1600, tdee + 350)
-                : planType === 'maintaining'
-                    ? Math.max(1500, tdee)
-                    : Math.max(1350, tdee - 450);
-
-            const fatRatio = planType === 'bulking' ? 0.25 : planType === 'maintaining' ? 0.26 : 0.27;
-            const fat = Math.round((calories * fatRatio) / 9);
-            const carbs = Math.max(50, Math.round((calories - (protein * 4) - (fat * 9)) / 4));
-
-            return { calories, protein, carbs, fat };
-        }
-
-        window.syncOnboardLeanEstimate = () => {
-            const w = Number(document.getElementById('onboard-weight').value) || 175;
-            const curInput = document.getElementById('onboard-current-lbm');
-            const tgtInput = document.getElementById('onboard-target-lbm');
-            const estCur = Math.round(w * 0.83);
-            curInput.value = estCur;
-            tgtInput.value = estCur + 10;
+        window.logAnalyzedMeal = () => {
+            if (!lastAnalyzedMeal || !userState) {
+                showToast("Analyze a meal first before logging.", "error");
+                return;
+            }
+            if (!Array.isArray(userState.meals)) userState.meals = [];
+            const loggedName = lastAnalyzedMeal.mealName || "Logged Meal";
+            userState.meals.push({
+                name: loggedName,
+                calories: Math.round(Number(lastAnalyzedMeal.calories) || 0),
+                protein: Math.round(Number(lastAnalyzedMeal.protein) || 0),
+                carbs: Math.round(Number(lastAnalyzedMeal.carbs) || 0),
+                fat: Math.round(Number(lastAnalyzedMeal.fat) || 0)
+            });
+            refreshAllUI();
+            switchTab('dashboard');
+            showToast(`Logged "${loggedName}" to Today's Tracker!`, "success");
+            saveUserCloudState();
         };
 
-        window.previewPlanMacros = () => {
-            const age = document.getElementById('onboard-age').value;
-            const w = document.getElementById('onboard-weight').value;
-            const curLbm = document.getElementById('onboard-current-lbm').value;
-            const tgtLbm = document.getElementById('onboard-target-lbm').value;
+        window.removeLoggedMeal = (idx) => {
+            if (!userState || !Array.isArray(userState.meals)) return;
+            const removed = userState.meals.splice(idx, 1)[0];
+            refreshAllUI();
+            showToast(`Removed "${removed?.name || 'meal'}"`, "info");
+            saveUserCloudState();
+        };
 
-            const bulk = calculateCalibratedMacros(age, w, curLbm, tgtLbm, 'bulking');
-            const maintain = calculateCalibratedMacros(age, w, curLbm, tgtLbm, 'maintaining');
-            const cut = calculateCalibratedMacros(age, w, curLbm, tgtLbm, 'cutting');
-
-            document.getElementById('preview-bulk-macros').textContent = `${bulk.calories.toLocaleString()} kcal • ${bulk.protein}g P`;
-            const maintEl = document.getElementById('preview-maintain-macros');
-            if (maintEl) maintEl.textContent = `${maintain.calories.toLocaleString()} kcal • ${maintain.protein}g P`;
-            document.getElementById('preview-cut-macros').textContent = `${cut.calories.toLocaleString()} kcal • ${cut.protein}g P`;
+        window.logFridgeRecipe = (idx) => {
+            const r = lastFridgeRecipes[idx];
+            if (!r || !userState) return;
+            if (!Array.isArray(userState.meals)) userState.meals = [];
+            userState.meals.push({
+                name: r.title,
+                calories: Math.round(Number(r.calories) || 0),
+                protein: Math.round(Number(r.protein) || 0),
+                carbs: Math.round(Number(r.carbs) || 0),
+                fat: Math.round(Number(r.fat) || 0)
+            });
+            refreshAllUI();
+            showToast(`Logged "${r.title}"!`, "success");
+            saveUserCloudState();
         };
 
         function openOnboardingModal(isFirstTime = false) {
